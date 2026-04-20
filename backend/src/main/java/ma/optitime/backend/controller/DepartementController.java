@@ -1,9 +1,12 @@
 package ma.optitime.backend.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import ma.optitime.backend.dto.ApiResponse;
 import ma.optitime.backend.dto.request.DepartementRequest;
 import ma.optitime.backend.dto.response.DepartementResponse;
 import ma.optitime.backend.service.DepartementService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,28 +20,28 @@ public class DepartementController {
     private final DepartementService departementService;
 
     @GetMapping
-    public ResponseEntity<List<DepartementResponse>> getAll() {
-        return ResponseEntity.ok(departementService.getAll());
+    public ResponseEntity<ApiResponse<List<DepartementResponse>>> getAll() {
+        return ResponseEntity.ok(ApiResponse.success(departementService.getAll(), "Departements retrieved successfully"));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DepartementResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(departementService.getById(id));
+    public ResponseEntity<ApiResponse<DepartementResponse>> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(departementService.getById(id), "Departement found"));
     }
 
     @PostMapping
-    public ResponseEntity<DepartementResponse> create(@RequestBody DepartementRequest request) {
-        return ResponseEntity.ok(departementService.create(request));
+    public ResponseEntity<ApiResponse<DepartementResponse>> create(@Valid @RequestBody DepartementRequest request) {
+        return new ResponseEntity<>(ApiResponse.success(departementService.create(request), "Departement created successfully"), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<DepartementResponse> update(@PathVariable Long id, @RequestBody DepartementRequest request) {
-        return ResponseEntity.ok(departementService.update(id, request));
+    public ResponseEntity<ApiResponse<DepartementResponse>> update(@PathVariable Long id, @Valid @RequestBody DepartementRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(departementService.update(id, request), "Departement updated successfully"));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
         departementService.delete(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(ApiResponse.error("Departement deleted successfully")); // ou une factory success(null,...)
     }
 }
