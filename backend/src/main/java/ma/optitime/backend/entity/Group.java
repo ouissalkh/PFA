@@ -25,5 +25,5 @@ public class Group {
 
     @ManyToOne
     @JoinColumn(name = "parent_id")
-    private Group parentGroup;
+    private Group parentGroup; //GI3A pointe vers GI3
 }
