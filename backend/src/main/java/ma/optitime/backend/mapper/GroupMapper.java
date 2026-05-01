@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class GroupMapper {
 
-    public Group toEntity(GroupRequest request, Major major, Group parent) {
+    /*public Group toEntity(GroupRequest request, Major major, Group parent) {
         Group group = new Group();
         group.setName(request.name());
         group.setSize(request.size());
@@ -19,6 +19,17 @@ public class GroupMapper {
     }
 
     public GroupResponse toResponse(Group group) {
+        return new GroupResponse(
+                group.getId(),
+                group.getName(),
+                group.getSize(),
+                group.getMajor() != null ? group.getMajor().getName() : null,
+                group.getParentGroup() != null ? group.getParentGroup().getName() : null
+        );
+    }*/
+    public GroupResponse toResponse(Group group){
+        if (group == null) return null;
+
         return new GroupResponse(
                 group.getId(),
                 group.getName(),

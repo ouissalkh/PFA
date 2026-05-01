@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import ma.optitime.backend.dto.request.AuditLogRequest;
 import ma.optitime.backend.dto.response.AuditLogResponse;
 import ma.optitime.backend.service.AuditLogService;
+import ma.optitime.backend.service.IAuditLogService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +17,7 @@ import java.util.List;
 public class AuditLogController {
 
     private final AuditLogService auditLogService;
+    private final IAuditLogService iAuditLogService;
 
     @PostMapping
     public ResponseEntity<AuditLogResponse> create(@RequestBody AuditLogRequest request) {

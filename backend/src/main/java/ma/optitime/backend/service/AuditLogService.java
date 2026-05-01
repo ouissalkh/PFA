@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import ma.optitime.backend.dto.request.AuditLogRequest;
 import ma.optitime.backend.dto.response.AuditLogResponse;
 import ma.optitime.backend.entity.AuditLog;
+import ma.optitime.backend.mapper.AuditLogMapper;
 import ma.optitime.backend.repository.AuditLogRepository;
 import org.springframework.stereotype.Service;
 
@@ -13,11 +14,12 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class AuditLogService {
+public class AuditLogService implements IAuditLogService {
 
     private final AuditLogRepository auditLogRepository;
+    private final AuditLogMapper auditLogMapper;
 
-
+    @Override
     public AuditLogResponse createLog(AuditLogRequest request) {
         //Plus de User, juste userId directement
         AuditLog log = AuditLog.builder()
@@ -28,45 +30,52 @@ public class AuditLogService {
                 .details(request.details())
                 .build();
 
-        return mapToResponse(auditLogRepository.save(log));
+        return auditLogMapper.toResponse(auditLogRepository.save(log));
     }
 
+    @Override
     public List<AuditLogResponse> getAllLogs() {
         return auditLogRepository.findAll()
                 .stream()
-                .map(this::mapToResponse)
+                .map(auditLogMapper::toResponse)
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public AuditLogResponse getLogById(Long id) {
+        AuditLog log = auditLogRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Log not found with id: " + id));
+        return auditLogMapper.toResponse(log);
+    }
+
+    @Override
     public List<AuditLogResponse> getLogsByUser(Long userId) {
         return auditLogRepository.findByUserId(userId)
                 .stream()
-                .map(this::mapToResponse)
+                .map(auditLogMapper::toResponse)
                 .collect(Collectors.toList());
     }
-
+    @Override
     public List<AuditLogResponse> getLogsByEntity(String entity) {
         return auditLogRepository.findByEntity(entity)
                 .stream()
-                .map(this::mapToResponse)
+                .map(auditLogMapper::toResponse)
                 .collect(Collectors.toList());
     }
-
+    @Override
     public List<AuditLogResponse> getLogsByAction(String action) {
         return auditLogRepository.findByAction(action)
                 .stream()
-                .map(this::mapToResponse)
+                .map(auditLogMapper::toResponse)
                 .collect(Collectors.toList());
     }
 
-    private AuditLogResponse mapToResponse(AuditLog log) {
-        return new AuditLogResponse(
-                log.getId(),
-                log.getUserId(),
-                log.getAction(),
-                log.getEntity(),
-                log.getTimestamp(),
-                log.getDetails()
-        );
+    @Override
+    public void deleteLog(Long id) {
+        if (!auditLogRepository.existsById(id)) {
+            throw new RuntimeException("Log not found with id: " + id);
+        }
+        auditLogRepository.deleteById(id);
     }
+
 }

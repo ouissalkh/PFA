@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 public class DepartementMapper {
 
     public Departement toEntity(DepartementRequest request) {
+        if (request == null) return null;
+
         return Departement.builder()
                 .name(request.getName())
                 .code(request.getCode())
@@ -16,6 +18,8 @@ public class DepartementMapper {
     }
 
     public DepartementResponse toResponse(Departement departement) {
+        if (departement == null) return null;
+
         return DepartementResponse.builder()
                 .id(departement.getId())
                 .name(departement.getName())

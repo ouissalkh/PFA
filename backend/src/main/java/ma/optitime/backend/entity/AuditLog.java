@@ -2,7 +2,7 @@ package ma.optitime.backend.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.apache.catalina.User;
+
 
 import java.time.LocalDateTime;
 
@@ -13,10 +13,9 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AuditLog {
+public class AuditLog extends BaseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private Long id;
 
     private Long userId;      // juste l'id, pas de relation

@@ -11,7 +11,7 @@ public class MajorMapper {
         if (major == null) return null;
 
         return MajorResponse.builder()
-                .id(major.getId_major())
+                .id(major.getId())
                 .name(major.getName())
                 .code(major.getCode())
                 .departementName(major.getDepartement() != null ?

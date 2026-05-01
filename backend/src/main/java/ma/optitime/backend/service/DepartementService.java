@@ -13,27 +13,31 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class DepartementService {
+public class DepartementService implements  IDepartementService {
 
     private final DepartementRepository departementRepository;
     private final DepartementMapper departementMapper;
 
+    @Override
     public List<DepartementResponse> getAll() {
         return departementRepository.findAll()
                 .stream().map(departementMapper::toResponse).toList();
     }
 
+    @Override
     public DepartementResponse getById(Long id) {
         return departementMapper.toResponse(
                 departementRepository.findById(id)
                         .orElseThrow(() -> new DepartementNotFoundException(id)));
     }
 
+    @Override
     public DepartementResponse create(DepartementRequest request) {
         return departementMapper.toResponse(
                 departementRepository.save(departementMapper.toEntity(request)));
     }
 
+    @Override
     public DepartementResponse update(Long id, DepartementRequest request) {
         Departement departement = departementRepository.findById(id)
                 .orElseThrow(() -> new DepartementNotFoundException(id));
@@ -42,6 +46,7 @@ public class DepartementService {
         return departementMapper.toResponse(departementRepository.save(departement));
     }
 
+    @Override
     public void delete(Long id) {
         if (!departementRepository.existsById(id))
             throw new DepartementNotFoundException(id);

@@ -5,14 +5,13 @@ import lombok.*;
 
 @Entity
 @Table(name = "departements")
-@Data
+@Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Departement {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Departement extends BaseEntity {
+
+
     private String name;
     private String code;
 }
