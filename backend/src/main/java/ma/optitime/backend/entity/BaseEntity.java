@@ -7,10 +7,11 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @MappedSuperclass
-@EntityListeners(AuditingEntityListener.class)
+
 @Getter
 @Setter
 public abstract class BaseEntity {
@@ -19,10 +20,20 @@ public abstract class BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @CreatedDate
-    @Column(updatable = false)
-    private LocalDateTime createdAt;
+    @Column(nullable = false, updatable = false, name = "createdAt")
+    private Instant createdAt;
+    @Column(nullable = false, name = "updatedAt")
+    private Instant updatedAt;
 
-    @LastModifiedDate
-    private LocalDateTime updatedAt;
+
+    @PrePersist
+    public void setCreatedAt() {
+        this.createdAt = Instant.now();
+        this.updatedAt = this.createdAt;
+    }
+
+    @PreUpdate
+    public void setUpdatedAt() {
+        this.updatedAt = Instant.now();
+    }
 }

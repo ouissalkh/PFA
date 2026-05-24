@@ -7,7 +7,7 @@ public record MajorRequest(
         @NotBlank(message="The name is required")
         String name,
 
-        @NotNull(message = "The code is required")
+        @NotBlank(message = "The code is required")
         String code,
 
         @NotNull(message = "The ID of departement is required")

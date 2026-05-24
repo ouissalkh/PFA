@@ -1,9 +1,12 @@
 package ma.optitime.backend.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.*;
+
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
+
 
 
 @Entity
@@ -13,11 +16,9 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Major {
+public class Major extends BaseEntity{
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id_major;
+
 
     @NotBlank(message = "The name of major is required")
     @Column(nullable = false)
@@ -29,7 +30,7 @@ public class Major {
 
     @ManyToOne
     @JoinColumn(name="departement_id",nullable = false)
-    @JsonIgnoreProperties("majors") //Avoid infinite loops during JSON conversion
+    //@JsonIgnoreProperties("majors") //Avoid infinite loops during JSON conversion
     private Departement departement;
 
     /*@OneToMany(mappedBy = "major")
@@ -45,6 +46,12 @@ public class Major {
     //temporaire e vais supprimer apres merge
     @Column(name = "chef_filiere_id")
     private Long chefFiliereId;  // un seul chef
+
+    @PrePersist
+    @Override
+    public void setCreatedAt() {
+        super.setCreatedAt();
+    }
 
 
 }

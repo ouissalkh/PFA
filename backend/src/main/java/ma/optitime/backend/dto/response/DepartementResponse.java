@@ -1,13 +1,16 @@
 package ma.optitime.backend.dto.response;
 
-import lombok.*;
+import lombok.Builder;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
+import java.time.Instant;
+
 @Builder
-public class DepartementResponse {
-    private Long id;
-    private String name;
-    private String code;
-}
+
+
+public record DepartementResponse(
+        Long id,
+        String name,
+        String code,
+        Instant createdAt,
+        Instant updateAt
+) {}

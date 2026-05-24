@@ -1,11 +1,16 @@
 package ma.optitime.backend.service;
 
 import lombok.RequiredArgsConstructor;
-import ma.optitime.backend.dto.request.GroupRequest;
+import ma.optitime.backend.dto.request.AuditLogRequest;
+import ma.optitime.backend.dto.request.GroupUpdateRequest;
 import ma.optitime.backend.dto.response.GroupResponse;
 import ma.optitime.backend.entity.Group;
 import ma.optitime.backend.entity.Major;
+
+import ma.optitime.backend.exception.DuplicateGroupException;
 import ma.optitime.backend.exception.GroupNotFoundException;
+import ma.optitime.backend.exception.InvalidGroupSizeException;
+import ma.optitime.backend.exception.MajorNotFoundException;
 import ma.optitime.backend.mapper.GroupMapper;
 import ma.optitime.backend.repository.GroupRepository;
 import ma.optitime.backend.repository.MajorRepository;
@@ -13,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +26,9 @@ public class GroupService implements IGroupService {
     private final GroupRepository groupRepository;
     private final MajorRepository majorRepository;
     private final GroupMapper groupMapper;
-    private final IGroupService iGroupService;
+    private final IAuditLogService auditLogService;
+    //private final RoomRepository roomRepository;
+
 
 
     //Retrieves all groups and maps them to Response DTOs.
@@ -31,7 +37,7 @@ public class GroupService implements IGroupService {
         return groupRepository.findAll()
                 .stream()
                 .map(groupMapper::toResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     //Retrieves a single group by its ID.
@@ -48,67 +54,79 @@ public class GroupService implements IGroupService {
 
     @Transactional
     @Override
-    public GroupResponse createGroup(GroupRequest request) {
-        // Check if group name already exists to avoid duplicates
+    public GroupResponse createGroup(GroupUpdateRequest request) {
         if (groupRepository.existsByName(request.name())) {
-            throw new RuntimeException("Group name '" + request.name() + "' already exists");
+            throw new DuplicateGroupException("with name", request.name());
         }
-
-        // Fetch the Major (Field) - using the name "Major" as per your Group entity
         Major major = majorRepository.findById(request.majorId())
-                .orElseThrow(() -> new RuntimeException("Major not found with id: " + request.majorId()));
+                .orElseThrow(() -> new MajorNotFoundException(request.majorId()));
+        Group parent = resolveParent(request.parentId());
 
-        // Build the new Group entity
-        Group group = Group.builder()
-                .name(request.name())
-                .size(request.size())
-                .major(major)
-                .build();
-
-        // Handle recursive parent relationship
-        if (request.parentId() != null) {
-            Group parent = groupRepository.findById(request.parentId())
-                    .orElseThrow(() -> new GroupNotFoundException("Parent group not found with id: " + request.parentId()));
-            group.setParentGroup(parent);
+        if (parent != null && request.size() > parent.getSize()) {
+            throw new InvalidGroupSizeException(request.size(), parent.getSize());
         }
-
-        Group savedGroup = groupRepository.save(group);
-        return groupMapper.toResponse(savedGroup);
+        Group saved = groupRepository.save(groupMapper.toEntity(request, major, parent));
+        GroupResponse response = groupMapper.toResponse(saved);
+        auditLogService.createLog(new AuditLogRequest(1L, "CREATE", "Group", "Création: " + request.name()));
+        return response;
     }
 
-    //Updates an existing group.
-    @Override
     @Transactional
-    public GroupResponse updateGroup(Long id, GroupRequest request) {
-        Group existingGroup = groupRepository.findById(id)
-                .orElseThrow(() -> new GroupNotFoundException("Group not found with id: " + id));
+    @Override
+    public GroupResponse updateGroup(Long id, GroupUpdateRequest request) {
+        Group existing = groupRepository.findById(id)
+                .orElseThrow(() -> new GroupNotFoundException(id));
 
-        Major major = majorRepository.findById(request.majorId())
-                .orElseThrow(() -> new RuntimeException("Major not found with id: " + request.majorId()));
-
-        existingGroup.setName(request.name());
-        existingGroup.setSize(request.size());
-        existingGroup.setMajor(major);
-
-        if (request.parentId() != null) {
-            Group parent = groupRepository.findById(request.parentId())
-                    .orElseThrow(() -> new GroupNotFoundException("Parent group not found with id: " + request.parentId()));
-            existingGroup.setParentGroup(parent);
-        } else {
-            existingGroup.setParentGroup(null);
+        if (request.name() != null) {
+            if (!existing.getName().equals(request.name()) &&
+                    groupRepository.existsByName(request.name())) {
+                throw new DuplicateGroupException("with name", request.name());
+            }
+            existing.setName(request.name());
         }
 
-        return groupMapper.toResponse(groupRepository.save(existingGroup));
-    }
+        if (request.size() != null) {
+            existing.setSize(request.size());
+        }
 
+        if (request.majorId() != null) {
+            Major major = majorRepository.findById(request.majorId())
+                    .orElseThrow(() -> new MajorNotFoundException(request.majorId()));
+            existing.setMajor(major);
+        }
+
+        if (request.parentId() != null) {
+            Group parent = resolveParent(request.parentId());
+            int currentSize = request.size() != null ? request.size() : existing.getSize();
+            if (currentSize > parent.getSize()) {
+                throw new InvalidGroupSizeException(currentSize, parent.getSize());
+            }
+            existing.setParentGroup(parent);
+        }
+
+        GroupResponse response = groupMapper.toResponse(groupRepository.save(existing));
+        auditLogService.createLog(new AuditLogRequest(1L, "UPDATE", "Group", "Mise à jour ID: " + id));
+        return response;
+    }
     //Deletes a group by ID.
     @Transactional
     @Override
     public void deleteGroup(Long id) {
         if (!groupRepository.existsById(id)) {
-            throw new GroupNotFoundException("Cannot delete. Group not found with id: " + id);
+            throw new GroupNotFoundException(id);
         }
         groupRepository.deleteById(id);
+        auditLogService.createLog(new AuditLogRequest(1L, "DELETE", "Group", "Suppression ID: " + id));
+
     }
+
+    private Group resolveParent(Long parentId) {
+        if (parentId == null) return null;
+        return groupRepository.findById(parentId)
+                .orElseThrow(() -> new GroupNotFoundException("Parent group not found with ID: " + parentId));
+    }
+
+
+
 
 }

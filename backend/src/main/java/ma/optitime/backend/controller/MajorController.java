@@ -4,8 +4,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import ma.optitime.backend.dto.ApiResponse;
 import ma.optitime.backend.dto.request.MajorRequest;
+import ma.optitime.backend.dto.request.MajorUpdateRequest;
 import ma.optitime.backend.dto.response.MajorResponse;
-import ma.optitime.backend.service.MajorService;
+import ma.optitime.backend.service.IMajorService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,10 +16,9 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/majors")
 @RequiredArgsConstructor
-@CrossOrigin("*")
 public class MajorController {
 
-    private final MajorService majorService;
+    private final IMajorService majorService;
 
     // Get All Majors
     @GetMapping
@@ -28,7 +28,7 @@ public class MajorController {
 
     // Create a new major
     @PostMapping
-    public ResponseEntity<ApiResponse<MajorResponse>> createMajor(@Valid @RequestBody MajorRequest request) {
+    public ResponseEntity<ApiResponse<MajorResponse>> createMajor(@Valid @RequestBody MajorUpdateRequest request) {
         MajorResponse response = majorService.create(request);
         return new ResponseEntity<>(ApiResponse.success(response, "Major Created Successfully"), HttpStatus.CREATED);
     }
@@ -59,8 +59,8 @@ public class MajorController {
     }
 
     // update a Major
-    @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<MajorResponse>> updateMajor(@PathVariable Long id, @Valid @RequestBody MajorRequest request) {
+    @PatchMapping("/{id}")
+    public ResponseEntity<ApiResponse<MajorResponse>> updateMajor(@PathVariable Long id, @Valid @RequestBody MajorUpdateRequest request) {
         return ResponseEntity.ok(ApiResponse.success(majorService.updateMajor(id, request), "Major Updated Successfully"));
     }
 }

@@ -25,5 +25,11 @@ public class Group extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = "parent_id")
     private Group parentGroup; //GI3A pointe vers GI3
+
+    @PrePersist
+    @Override
+    public void setCreatedAt() {
+        super.setCreatedAt();
+    }
 }
 

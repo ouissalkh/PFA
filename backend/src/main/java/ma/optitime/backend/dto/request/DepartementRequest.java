@@ -1,15 +1,10 @@
 package ma.optitime.backend.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.*;
+import lombok.Builder;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class DepartementRequest {
-    @NotBlank(message = "Name is required")
-    private String name;
-
-    @NotBlank(message = "Code is required")
-    private String code;
-}
+@Builder
+public record DepartementRequest(
+        @NotBlank(message = "Name is required") String name,
+        @NotBlank(message = "Code is required") String code
+) {}

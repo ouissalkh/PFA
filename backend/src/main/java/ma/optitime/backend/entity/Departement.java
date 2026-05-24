@@ -14,4 +14,9 @@ public class Departement extends BaseEntity {
 
     private String name;
     private String code;
+    @PrePersist
+    @Override
+    public void setCreatedAt() {
+        super.setCreatedAt();
+    }
 }

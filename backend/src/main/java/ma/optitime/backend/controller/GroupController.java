@@ -4,9 +4,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import ma.optitime.backend.dto.ApiResponse;
 import ma.optitime.backend.dto.request.GroupRequest;
+import ma.optitime.backend.dto.request.GroupUpdateRequest;
 import ma.optitime.backend.dto.response.GroupResponse;
-import ma.optitime.backend.service.AuditLogService;
-import ma.optitime.backend.service.GroupService;
 import ma.optitime.backend.service.IGroupService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,8 +18,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class GroupController {
 
-    private final GroupService groupService;
-    private final IGroupService iGroupService;
+
+    private final IGroupService groupService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<GroupResponse>>> getAll() {
@@ -33,15 +32,15 @@ public class GroupController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<GroupResponse>> create(@Valid @RequestBody GroupRequest request) {
+    public ResponseEntity<ApiResponse<GroupResponse>> create(@Valid @RequestBody GroupUpdateRequest request) {
         return new ResponseEntity<>(
                 ApiResponse.success(groupService.createGroup(request), "Group created successfully"),
                 HttpStatus.CREATED
         );
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<GroupResponse>> update(@PathVariable Long id, @Valid @RequestBody GroupRequest request) {
+    @PatchMapping("/{id}")
+    public ResponseEntity<ApiResponse<GroupResponse>> update(@PathVariable Long id, @Valid @RequestBody GroupUpdateRequest request) {
         return ResponseEntity.ok(ApiResponse.success(groupService.updateGroup(id, request), "Group updated successfully"));
     }
 

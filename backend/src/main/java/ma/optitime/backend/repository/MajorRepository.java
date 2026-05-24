@@ -19,4 +19,7 @@ public interface MajorRepository extends JpaRepository<Major, Long> {
 
     // Trouver un major par son nom
     Optional<Major> findByName(String name);
+
+    boolean existsByName(String name);
+    boolean existsByCode(String code);
 }

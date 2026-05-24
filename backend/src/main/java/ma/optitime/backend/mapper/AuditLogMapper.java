@@ -19,4 +19,6 @@ public class AuditLogMapper {
                 log.getDetails()
         );
     }
+
+
 }

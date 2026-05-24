@@ -16,7 +16,6 @@ import java.time.LocalDateTime;
 public class AuditLog extends BaseEntity {
 
 
-    private Long id;
 
     private Long userId;      // juste l'id, pas de relation
 
